@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quetta Bolan Cafe | Premium Ordering System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Marcellus&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0b0c10;
+            color: #c5c6c7;
+        }
+        .elegant-title { font-family: 'Cinzel', serif; }
+        .elegant-body { font-family: 'Marcellus', serif; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0b0c10; }
+        ::-webkit-scrollbar-thumb { background: #1f2833; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #45f3ff; }
+        .banner-slide { transition: opacity 0.8s ease-in-out; }
+        .banner-slide.active { opacity: 1; }
+        .banner-slide.inactive { opacity: 0; position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        .category-card { transition: all 0.3s ease; }
+        .category-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(249, 115, 22, 0.2); }
+        .admin-section { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            font-size: 12px;
+            z-index: 100;
+            animation: slideIn 0.3s ease;
+        }
+        .toast.success { background: #059669; }
+        .toast.error { background: #dc2626; }
+        .toast.info { background: #2563eb; }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+<base target="_blank">
+<base target="_blank">
+</head>
+
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <!-- Toast Container -->
+    <div id="toastContainer"></div>
+
+    <!-- NAVIGATION BAR -->
+    <nav class="bg-[#0b0c10]/95 border-b border-orange-500/20 sticky top-0 z-50 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3 cursor-pointer" onclick="showHomePage()">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-orange-500 to-amber-600 flex items-center justify-center font-bold text-white text-xl shadow-lg elegant-title">Q</div>
+                    <div class="hidden sm:block">
+                        <h1 class="text-lg font-bold tracking-widest text-orange-500 elegant-title">QUETTA BOLAN CAFE</h1>
+                        <p class="text-[9px] tracking-widest text-slate-400">DHA PHASE 2, ISLAMABAD</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1 sm:gap-4">
+                    <button onclick="showHomePage()" class="nav-link text-slate-300 hover:text-orange-500 text-xs sm:text-sm font-medium px-2 sm:px-3 py-2 rounded-lg transition-all">🏠 Home</button>
+                    <button onclick="showAboutPage()" class="nav-link text-slate-300 hover:text-orange-500 text-xs sm:text-sm font-medium px-2 sm:px-3 py-2 rounded-lg transition-all">ℹ️ About</button>
+                    <button onclick="showContactPage()" class="nav-link text-slate-300 hover:text-orange-500 text-xs sm:text-sm font-medium px-2 sm:px-3 py-2 rounded-lg transition-all">📞 Contact</button>
+                    <div class="h-6 w-px bg-slate-700 mx-1 sm:mx-2"></div>
+                    <button id="adminPortalTriggerButton" class="bg-transparent border border-orange-500/40 text-orange-500 hover:bg-orange-500/10 px-2 sm:px-3 py-2 rounded-lg text-xs font-medium tracking-wider transition-all">🔑 ADMIN</button>
+                    <button id="cartSidebarTriggerButton" class="relative bg-orange-500 hover:bg-orange-600 text-[#0b0c10] font-bold px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm transition-all flex items-center gap-2">
+                        🛒 <span class="hidden sm:inline">Cart</span>
+                        <span id="cartCountBadge" class="bg-[#0b0c10] text-orange-500 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- BANNER SECTION -->
+    <section id="bannerSection" class="relative w-full h-[250px] sm:h-[350px] md:h-[400px] overflow-hidden bg-[#1f2833]">
+        <div id="bannerContainer" class="relative w-full h-full">
+            <div class="absolute inset-0 flex items-center justify-center">
+                <div class="text-center">
+                    <div class="animate-pulse"><span class="text-4xl">🏔️</span></div>
+                    <p class="text-slate-500 text-sm mt-2">Loading premium experience...</p>
+                </div>
+            </div>
+        </div>
+        <div id="bannerIndicators" class="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex gap-2 z-10"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0b0c10] via-transparent to-transparent z-[5]"></div>
+    </section>
+
+    <main class="max-w-7xl mx-auto px-4 py-6 flex-grow w-full">
+
+        <!-- HOME PAGE - CATEGORY VIEW -->
+        <section id="homePageSection" class="block space-y-10">
+            <div class="text-center space-y-2 mb-8">
+                <h2 class="text-2xl sm:text-3xl font-bold tracking-wider text-white elegant-title">🍽️ OUR CULINARY COLLECTIONS</h2>
+                <p class="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto">Select a category to explore our premium handcrafted dishes, made with authentic Balochi traditions</p>
+            </div>
+            <div id="categoryGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6"></div>
+        </section>
+
+        <!-- CATEGORY ITEMS PAGE -->
+        <section id="categoryItemsSection" class="hidden space-y-6">
+            <div class="flex items-center gap-3 mb-6">
+                <button onclick="showHomePage()" class="bg-[#1f2833] hover:bg-[#1f2833]/80 text-white px-4 py-2 rounded-lg text-xs font-medium transition-all flex items-center gap-2">← Back to Categories</button>
+                <div class="h-px flex-grow bg-[#1f2833]"></div>
+            </div>
+            <div class="text-center space-y-2 mb-8">
+                <span id="selectedCategoryIcon" class="text-3xl">🍽️</span>
+                <h2 id="selectedCategoryHeading" class="text-2xl sm:text-3xl font-bold tracking-wider text-orange-500 elegant-title">CATEGORY NAME</h2>
+                <p id="selectedCategoryDesc" class="text-xs sm:text-sm text-slate-400">Explore our finest selection</p>
+            </div>
+            <div id="categoryItemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+        </section>
+
+        <!-- ABOUT PAGE -->
+        <section id="aboutPageSection" class="hidden space-y-8">
+            <div class="text-center space-y-4">
+                <span class="text-5xl">🏔️</span>
+                <h2 class="text-3xl font-bold tracking-wider text-orange-500 elegant-title">ABOUT QUETTA BOLAN CAFE</h2>
+            </div>
+            <div class="max-w-3xl mx-auto space-y-6">
+                <div class="bg-[#1f2833]/50 border border-[#1f2833] p-6 rounded-xl">
+                    <h3 class="text-lg font-bold text-white mb-3">🌟 Our Story</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">Quetta Bolan Cafe was founded with a vision to bring the authentic taste of Balochistan to Islamabad. Every dish we serve carries the legacy of traditional Balochi cooking, prepared with the finest ingredients and age-old recipes passed down through generations.</p>
+                </div>
+                <div class="bg-[#1f2833]/50 border border-[#1f2833] p-6 rounded-xl">
+                    <h3 class="text-lg font-bold text-white mb-3">👨‍🍳 Our Chefs</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">Our master chefs bring decades of experience from the heart of Balochistan. They specialize in traditional karahi, sajji, and our famous Quetta-style karak chai that keeps our customers coming back.</p>
+                </div>
+                <div class="bg-[#1f2833]/50 border border-[#1f2833] p-6 rounded-xl">
+                    <h3 class="text-lg font-bold text-white mb-3">🎯 Our Mission</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">To provide an authentic culinary experience that honors Balochi traditions while embracing modern convenience. We believe great food brings people together, and every meal should be memorable.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT PAGE -->
+        <section id="contactPageSection" class="hidden space-y-8">
+            <div class="text-center space-y-4">
+                <span class="text-5xl">📞</span>
+                <h2 class="text-3xl font-bold tracking-wider text-orange-500 elegant-title">GET IN TOUCH</h2>
+                <p class="text-sm text-slate-400">We'd love to hear from you!</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+                <div class="bg-[#1f2833]/50 border border-[#1f2833] p-6 rounded-xl space-y-4">
+                    <h3 class="text-lg font-bold text-white mb-2">📍 Visit Us</h3>
+                    <p class="text-sm text-slate-400">DHA Phase 2, Islamabad</p>
+                    <p class="text-sm text-slate-400">Near Gate 3, Main Boulevard</p>
+                    <div class="border-t border-[#1f2833] pt-4 mt-4">
+                        <h3 class="text-lg font-bold text-white mb-2">🕒 Opening Hours</h3>
+                        <ul class="space-y-2 text-sm text-slate-400">
+                            <li class="flex justify-between"><span>Mon - Thu:</span> <span>06:00 AM - 02:00 AM</span></li>
+                            <li class="flex justify-between"><span>Fri - Sun:</span> <span>06:00 AM - 02:00 AM</span></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="bg-[#1f2833]/50 border border-[#1f2833] p-6 rounded-xl space-y-4">
+                    <h3 class="text-lg font-bold text-white mb-2">📱 Contact Info</h3>
+                    <div class="space-y-3">
+                        <p class="flex items-center gap-3 text-sm text-slate-400">
+                            <span>💬</span>
+                            <a href="https://wa.me/923449413307" target="_blank" class="text-orange-400 hover:underline">0344 9413307</a>
+                        </p>
+                        <p class="flex items-center gap-3 text-sm text-slate-400">
+                            <span>💳</span>
+                            <span>JazzCash / EasyPaisa: 03095253009</span>
+                        </p>
+                        <p class="flex items-center gap-3 text-sm text-slate-400">
+                            <span>👤</span>
+                            <span>Account Title: Muhammad Anwer</span>
+                        </p>
+                    </div>
+                    <div class="border-t border-[#1f2833] pt-4 mt-4">
+                        <h3 class="text-lg font-bold text-white mb-2">🚀 Quick Order</h3>
+                        <p class="text-sm text-slate-400 mb-3">Order directly through WhatsApp for fastest delivery!</p>
+                        <a href="https://wa.me/923449413307" target="_blank" class="inline-block bg-green-600 hover:bg-green-700 text-white font-bold text-xs px-6 py-3 rounded-lg transition-all">💬 CHAT ON WHATSAPP</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADMIN PANEL -->
+        <section id="adminSystemControlSection" class="hidden space-y-8 admin-section">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-[#1f2833] p-4 rounded-xl border border-orange-500/20">
+                <div>
+                    <h2 class="text-2xl font-bold tracking-wider text-orange-500 elegant-title">SECURE CONTROL DESK</h2>
+                    <p class="text-xs text-slate-400">Database synchronization & binary optimized internal asset management panel</p>
+                </div>
+                <div class="flex gap-2">
+                    <span id="adminUserBadge" class="bg-orange-500/20 text-orange-400 text-xs px-3 py-2 rounded-lg font-medium hidden">🔐 Not logged in</span>
+                    <button id="exitAdminPanelButton" class="bg-slate-700 hover:bg-slate-600 text-white font-medium text-xs px-4 py-2 rounded-lg tracking-wider transition-all">EXIT CONTROL DESK</button>
+                </div>
+            </div>
+
+            <!-- BANNER MANAGEMENT -->
+            <div class="bg-[#1f2833]/50 border border-orange-500/20 p-4 rounded-xl space-y-4">
+                <h3 class="text-sm font-bold tracking-wider text-white border-b border-[#1f2833] pb-2 elegant-title mb-3">🖼️ BANNER MANAGEMENT</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-3">
+                        <label class="block text-xs font-medium text-slate-400">Upload New Banner Image</label>
+                        <input type="file" id="bannerImageFileSelector" accept="image/*" class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-orange-500 file:text-white hover:file:bg-orange-600 cursor-pointer">
+                        <button type="button" id="triggerBannerUploadButton" class="w-full bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold py-2 px-4 rounded transition-all">CONVERT & LOCK BANNER IMAGE</button>
+                        <div id="bannerLinkContainer" class="hidden mt-3">
+                            <label class="block text-[10px] text-green-400 mb-1">✅ Banner Image Locked!</label>
+                            <input type="hidden" id="bannerImageUrlInput">
+                            <div class="w-full h-24 rounded border border-[#1f2833] mt-1 overflow-hidden">
+                                <img id="bannerImagePreviewElement" src="" class="w-full h-full object-cover">
+                            </div>
+                        </div>
+                        <div class="space-y-2 pt-2">
+                            <label class="block text-xs font-medium text-slate-400">Banner Title (Optional)</label>
+                            <input type="text" id="bannerTitleInput" placeholder="e.g., Ramadan Special Offer" class="w-full bg-[#0b0c10] border border-[#1f2833] rounded-lg p-2 text-sm text-white focus:outline-none focus:border-orange-500">
+                            <label class="block text-xs font-medium text-slate-400">Banner Subtitle (Optional)</label>
+                            <input type="text" id="bannerSubtitleInput" placeholder="e.g., 20% OFF on all orders" class="w-full bg-[#0b0c10] border border-[#1f2833] rounded-lg p-2 text-sm text-white focus:outline-none focus:border-orange-500">
+                            <button id="saveBannerButton" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold text-xs py-2.5 rounded-lg tracking-wider transition-all">SAVE BANNER TO DATABASE</button>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-400 mb-2 uppercase tracking-widest">📋 Active Banners</h4>
+                        <div id="adminBannerList" class="space-y-2 max-h-64 overflow-y-auto"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CATEGORY MANAGEMENT -->
+            <div class="bg-[#1f2833]/50 border border-orange-500/20 p-4 rounded-xl grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                    <h3 class="text-sm font-bold tracking-wider text-white border-b border-[#1f2833] pb-2 elegant-title mb-3">➕ ADD NEW CATEGORY</h3>
+                    <div class="space-y-2">
+                        <input type="text" id="newCategoryTitleInput" placeholder="e.g., Special Naan / Sides" class="w-full bg-[#0b0c10] border border-[#1f2833] rounded-lg p-2 text-sm text-white focus:outline-none focus:border-orange-500">
+                        <label class="block text-xs font-medium text-slate-400">Category Image (Optional)</label>
+                        <input type="file" id="categoryImageFileSelector" accept="image/*" class="block w-full text-xs text-slate-500 file:mr-4 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-orange-500 file:text-white hover:file:bg-orange-600 cursor-pointer">
+                        <button type="button" id="triggerCategoryImageUploadButton" class="w-full bg-orange-500/80 hover:bg-orange-600 text-white text-xs font-bold py-1.5 px-4 rounded transition-all">LOCK CATEGORY IMAGE</button>
+                        <div id="categoryImageLinkContainer" class="hidden mt-2">
+                            <input type="hidden" id="categoryImageUrlInput">
+                            <div class="w-16 h-16 rounded border border-[#1f2833] overflow-hidden">
+                                <img id="categoryImagePreviewElement" src="" class="w-full h-full object-cover">
+                            </div>
+                        </div>
+                        <button id="saveCategoryRecordButton" class="w-full bg-orange-500 hover:bg-orange-600 text-[#0b0c10] font-bold text-xs py-2 rounded-lg transition-all">SAVE CATEGORY</button>
+                    </div>
+                </div>
+                <div class="md:col-span-2">
+                    <h3 class="text-sm font-bold tracking-wider text-white border-b border-[#1f2833] pb-2 elegant-title mb-3">📋 LIVE CATEGORIES LIST (REMOVE)</h3>
+                    <div id="adminCategoryChipsWrapper" class="flex flex-wrap gap-2"></div>
+                </div>
+            </div>
+
+            <!-- ITEM MANAGEMENT -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-1 bg-[#1f2833]/50 border border-[#1f2833] p-4 rounded-xl space-y-4">
+                    <h3 class="text-md font-bold tracking-wider text-white border-b border-[#1f2833] pb-2 elegant-title">
+                        <span id="formModeLabel">ADD NEW REVOLVING DISH</span>
+                    </h3>
+                    <form id="menuItemCrudForm" class="space-y-4">
+                        <input type="hidden" id="crudEditItemKey" value="">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1">Item Title *</label>
+                            <input type="text" id="crudItemTitle" required placeholder="e.g., Balochi Karahi / Paratha" class="w-full bg-[#0b0c10] border border-[#1f2833] rounded-lg p-2 text-sm text-white focus:outline-none focus:border-orange-500">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1">Price (PKR) *</label>
+                                <input type="number" id="crudItemPrice" required placeholder="180" class="w-full bg-[#0b0c10] border border-[#1f2833] rounded-lg p-2 text-sm text-white focus:outline-none focus:border-orange-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1">Menu Category *</label>
+                                <select id="crudItemCategory" required class="w-full bg-[#0b0c10] border border-[#1f2833] rounded-lg p-2 text-sm text-white focus:outline-none focus:border-orange-500"></select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1">Short Description</label>
+                            <input type="text" id="crudItemDescription" placeholder="Freshly made with premium ingredients..." class="w-full bg-[#0b0c10] border border-[#1f2833] rounded-lg p-2 text-sm text-white focus:outline-none focus:border-orange-500">
+                        </div>
+                        <div class="mt-4 p-3 border border-[#1f2833] rounded-lg bg-[#0b0c10]/50">
+                            <label class="block text-[10px] font-medium text-slate-400 mb-2 uppercase tracking-widest">Step 1: Select Item Image</label>
+                            <div class="flex flex-col gap-2">
+                                <input type="file" id="crudImageFileSelector" accept="image/*" class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-orange-500 file:text-white hover:file:bg-orange-600 cursor-pointer">
+                                <button type="button" id="triggerImageUploadButton" class="w-full bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold py-2 px-4 rounded transition-all">CONVERT & LOCK HD IMAGE</button>
+                            </div>
+                            <div id="linkContainer" class="hidden mt-3">
+                                <label class="block text-[10px] text-green-400 mb-1">✅ HD Image Locked Successfully!</label>
+                                <input type="hidden" id="imageUrlInput">
+                                <div class="w-20 h-20 rounded border border-[#1f2833] mt-1 overflow-hidden">
+                                    <img id="adminImagePreviewElement" src="" class="w-full h-full object-cover">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-2 py-2 border-t border-b border-[#1f2833]">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="crudIsChefSpecial" class="w-4 h-4 accent-orange-500">
+                                <label for="crudIsChefSpecial" class="text-xs font-medium text-slate-300 select-none">👨‍🍳 Mark as Chef's Special</label>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="crudIsFeatured" class="w-4 h-4 accent-amber-500">
+                                <label for="crudIsFeatured" class="text-xs font-medium text-slate-300 select-none">✨ Mark as Featured Item</label>
+                            </div>
+                        </div>
+                        <button type="submit" id="saveItemButton" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold text-xs py-2.5 rounded-lg tracking-wider transition-all">SAVE ITEM TO REALTIME DB</button>
+                        <button type="button" id="cancelEditButton" class="hidden w-full bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs py-2.5 rounded-lg tracking-wider transition-all">CANCEL EDIT</button>
+                    </form>
+                </div>
+                <div class="lg:col-span-2 bg-[#1f2833]/30 border border-[#1f2833] p-4 rounded-xl space-y-3">
+                    <h3 class="text-md font-bold tracking-wider text-white border-b border-[#1f2833] pb-2 elegant-title">LIVE DIRECTORY MANAGEMENT</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="border-b border-[#1f2833] text-slate-400 font-semibold bg-[#0b0c10]">
+                                    <th class="p-2">Dish Info</th>
+                                    <th class="p-2">Category</th>
+                                    <th class="p-2">Base Cost</th>
+                                    <th class="p-2">Status</th>
+                                    <th class="p-2 text-right">Administrative Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminInventoryTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ADMIN AUTH MODAL -->
+    <div id="adminAuthPortalModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-[#1f2833] border border-orange-500/30 max-w-sm w-full p-6 rounded-xl space-y-4 shadow-2xl">
+            <div class="text-center">
+                <span class="text-3xl">🔐</span>
+                <h3 class="text-xl font-bold tracking-wider text-white mt-1 elegant-title">CONTROL GATEWAY</h3>
+                <p class="text-xs text-slate-400">Secure ecosystem credentials requested</p>
+            </div>
+            <div id="authPanelErrorMessage" class="hidden text-xs text-center bg-red-900/40 border border-red-500/50 text-red-300 p-2 rounded-lg">Access denied. Invalid credentials.</div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Admin Email</label>
+                    <input type="email" id="authPortalEmailField" placeholder="admin@bolan.cafe" class="w-full bg-[#0b0c10] border border-[#1f2833] rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-orange-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Security Password</label>
+                    <input type="password" id="authPortalPasswordField" placeholder="••••••••••••" class="w-full bg-[#0b0c10] border border-[#1f2833] rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-orange-500">
+                </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button id="authorizeAdminAccessButton" class="flex-grow bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs py-2.5 rounded-lg tracking-wider transition-all">AUTHORIZE ACCESS</button>
+                <button id="closeAdminAuthModalButton" class="bg-slate-800 hover:bg-slate-700 text-white text-xs px-4 rounded-lg transition-all">Cancel</button>
+            </div>
+            <p class="text-[10px] text-slate-500 text-center">Default: <span class="text-orange-400">admin@bolan.cafe</span> / <span class="text-orange-400">bolan786</span></p>
+        </div>
+    </div>
+
+    <!-- CART SIDEBAR -->
+    <div id="clientCartSidebarModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex justify-end">
+        <div class="bg-[#1f2833] border-l border-orange-500/20 max-w-md w-full h-full flex flex-col justify-between shadow-2xl">
+            <div class="p-6 border-b border-[#1f2833] flex justify-between items-center bg-[#1f2833]">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🛒</span>
+                    <h3 class="text-lg font-bold tracking-wider text-white elegant-title">YOUR SELECTIONS</h3>
+                </div>
+                <button id="closeCartSidebarXButton" class="text-slate-400 hover:text-white text-xl font-bold focus:outline-none">&times;</button>
+            </div>
+            <div class="flex-grow overflow-y-auto p-6 space-y-5 text-xs custom-sidebar-scroll">
+                <div id="cartItemWrapperCanvas" class="space-y-4 text-xs"></div>
+                <div class="pt-2">
+                    <label class="block text-[10px] font-semibold tracking-wider text-slate-400 mb-1 uppercase">Special Culinary Instructions</label>
+                    <textarea id="checkoutSpecialInstructionsTextarea" rows="2" placeholder="e.g., Make the Karak chai extra strong (Tezz Patti)..." class="w-full bg-[#0b0c10] border border-[#1f2833] text-xs text-white rounded-lg p-2 focus:outline-none focus:border-orange-500 placeholder-slate-600 resize-none"></textarea>
+                </div>
+                <div class="space-y-2 border-t border-[#1f2833] pt-3">
+                    <label class="block text-[10px] font-semibold tracking-wider text-slate-400 uppercase">Delivery Logistics Vector</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="checkoutGuestFullName" placeholder="Your Name *" class="w-full bg-[#0b0c10] border border-[#1f2833] text-xs text-white rounded-lg p-2 focus:outline-none focus:border-orange-500">
+                        <input type="text" id="checkoutGuestContactNumber" placeholder="WhatsApp Phone *" class="w-full bg-[#0b0c10] border border-[#1f2833] text-xs text-white rounded-lg p-2 focus:outline-none focus:border-orange-500">
+                    </div>
+                    <input type="text" id="checkoutGuestDeliveryAddress" placeholder="Full Destination Address (DHA Phase 2, Islamabad) *" class="w-full bg-[#0b0c10] border border-[#1f2833] text-xs text-white rounded-lg p-2 focus:outline-none focus:border-orange-500">
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-[10px] font-semibold tracking-wider text-slate-400 uppercase">Transaction Settlement Channel</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="flex items-center gap-2 bg-[#0b0c10] border border-[#1f2833] p-2 rounded-lg cursor-pointer select-none">
+                            <input type="radio" name="paymentOptionRadioGroup" value="COD" checked id="payMethodCodRadio" class="accent-orange-500">
+                            <span class="text-xs text-white font-medium">Cash On Delivery</span>
+                        </label>
+                        <label class="flex items-center gap-2 bg-[#0b0c10] border border-[#1f2833] p-2 rounded-lg cursor-pointer select-none">
+                            <input type="radio" name="paymentOptionRadioGroup" value="ONLINE" id="payMethodOnlineRadio" class="accent-orange-500">
+                            <span class="text-xs text-white font-medium">Online Remittance</span>
+                        </label>
+                    </div>
+                </div>
+                <div id="checkoutOnlinePaymentDetailsSubpanel" class="hidden bg-[#0b0c10] border border-orange-500/20 p-3 rounded-lg text-xs space-y-1.5 text-slate-300">
+                    <p class="text-amber-400 font-bold text-[10px] tracking-wider mb-1">🏦 INBOUND SETTLE TERMINALS</p>
+                    <p class="flex justify-between border-b border-[#1f2833] pb-1"><span class="text-slate-400">JazzCash:</span> <span class="font-bold text-white tracking-wider">03095253009</span></p>
+                    <p class="flex justify-between border-b border-[#1f2833] pb-1"><span class="text-slate-400">EasyPaisa:</span> <span class="font-bold text-white tracking-wider">03095253009</span></p>
+                    <p class="text-[10px] text-orange-400 font-medium pt-0.5">Title: Muhammad Anwer</p>
+                </div>
+            </div>
+            <div class="p-6 border-t border-[#1f2833] bg-[#1f2833] space-y-2">
+                <div class="flex justify-between text-xs font-medium text-slate-400">
+                    <span>Cart Subtotal:</span>
+                    <span id="checkoutSummarySubtotalDisplay">Rs. 0</span>
+                </div>
+                <div class="flex justify-between text-xs font-medium text-slate-400">
+                    <span>Delivery Fixed Fee:</span>
+                    <span id="checkoutSummaryDeliveryFeeDisplay">Rs. 150</span>
+                </div>
+                <div class="flex justify-between text-sm font-bold border-t border-[#1f2833]/60 pt-2 text-white">
+                    <span class="text-orange-500">Grand Total Balance Due:</span>
+                    <span id="checkoutSummaryGrandTotalDisplay" class="text-orange-500">Rs. 150</span>
+                </div>
+                <button id="checkoutDispatchTriggerButton" class="w-full bg-orange-500 hover:bg-orange-600 text-[#0b0c10] font-bold py-3 rounded-lg text-xs tracking-widest transition-all mt-2 shadow-lg shadow-orange-500/10">PLACE SECURE ORDER VIA WHATSAPP</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-[#1f2833]/40 border-t border-orange-500/20 mt-16 backdrop-blur-md w-full">
+        <div class="max-w-7xl mx-auto px-6 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 text-sm">
+                <div class="space-y-4">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-full bg-orange-500 flex items-center justify-center font-bold text-[#0b0c10] elegant-title text-md">Q</div>
+                        <h3 class="text-white font-bold tracking-widest elegant-title text-base uppercase">Quetta Bolan Cafe</h3>
+                    </div>
+                    <p class="text-slate-400 text-xs leading-relaxed text-justify">Islamabad ka authentic taste aur premium culinary experience. Hum har cup Chai aur har revolving dish ko behtareen aur khalis ingredients ke sath tayyar karte hain taake aapko mile har baar wahi rawayati aur lazeez zaiqa.</p>
+                </div>
+                <div class="space-y-3">
+                    <h4 class="text-orange-500 font-bold tracking-wider uppercase text-xs border-b border-[#1f2833] pb-2">🕒 Operational Hours</h4>
+                    <ul class="space-y-2 text-xs text-slate-300">
+                        <li class="flex justify-between"><span class="text-slate-500">Monday - Thursday:</span> <span>06:00 AM - 02:00 AM</span></li>
+                        <li class="flex justify-between text-amber-400"><span class="text-slate-500">Friday - Sunday:</span> <span>06:00 AM - 02:00 AM</span></li>
+                        <li class="flex justify-between"><span class="text-slate-500">Delivery Timings:</span> <span>Non-Stop Flash Service</span></li>
+                    </ul>
+                </div>
+                <div class="space-y-3">
+                    <h4 class="text-orange-500 font-bold tracking-wider uppercase text-xs border-b border-[#1f2833] pb-2">📞 Connect With Us</h4>
+                    <div class="space-y-2 text-xs text-slate-300">
+                        <p class="flex items-center gap-2"><span>📍</span><span class="text-slate-400">DHA Phase 2, Islamabad</span></p>
+                        <p class="flex items-center gap-2"><span>💬</span><span>WhatsApp Hotline: <a href="https://wa.me/923449413307" target="_blank" class="text-orange-400 hover:underline font-semibold">0344 9413307</a></span></p>
+                        <p class="flex items-center gap-2"><span>💳</span><span>Accounts Title: <span class="text-emerald-400 font-medium">JazzCash EasyPaisa Muhammad Anwer 03095253009</span></span></p>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-[#1f2833] mt-10 pt-6 text-center">
+                <p class="text-[10px] tracking-widest text-slate-500 uppercase">&copy; 2026 QUETTA BOLAN CAFE •</p>
+            </div>
+        </div>
+    </footer>
+
+    <footer class="bg-[#0b0c10] border-t border-[#1f2833] py-6">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+            <p class="text-sm tracking-widest text-orange-500 elegant-title">QUETTA BOLAN CAFE</p>
+            <p class="text-xs text-slate-500">Premium Digital Dining Ecosystem & Logistics Engine</p>
+            <p class="text-[9px] text-slate-600 pt-2">&copy; 2026 Quetta Bolan Cafe. </p>
+        </div>
+    </footer>
+<script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, set, push, onValue, remove, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDNxCOGA0VTh6P401Uxe7btajLmvheHWoQ",
+            authDomain: "bolancafe-28aaa.firebaseapp.com",
+            databaseURL: "https://bolancafe-28aaa-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "bolancafe-28aaa"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+        const auth = getAuth(app);
+
+        // Session ko browser mein save karein taake long time tak login rahe
+        import { setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        setPersistence(auth, browserLocalPersistence).catch(console.error);
+
+        let APPLICATION_CART_OBJECT = {};
+        let RAW_DATABASE_MENU_ITEMS = {};
+        let RAW_DATABASE_CATEGORIES = {};
+        let RAW_DATABASE_BANNERS = {};
+        let CURRENT_ADMIN_USER = null;
+        let AUTH_READY = false;
+        const DELIVERY_FEE = 150;
+        const CAFE_WHATSAPP_ROUTING_NUMBER = "923449413307";
+        let BANNER_ROTATION_INTERVAL = null;
+
+        // --- TOAST NOTIFICATIONS ---
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerText = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // --- AUTH STATE LISTENER ---
+        onAuthStateChanged(auth, (user) => {
+            AUTH_READY = true;
+            if (user) {
+                CURRENT_ADMIN_USER = user;
+                console.log("✅ Admin logged in:", user.email);
+                showToast(`Welcome back, ${user.email}`, 'success');
+                const badge = document.getElementById('adminUserBadge');
+                if (badge) {
+                    badge.innerText = '🔐 ' + user.email;
+                    badge.classList.remove('hidden');
+                }
+            } else {
+                CURRENT_ADMIN_USER = null;
+                console.log("❌ No user logged in");
+                const adminSection = document.getElementById('adminSystemControlSection');
+                if (adminSection && !adminSection.classList.contains('hidden')) {
+                    adminSection.classList.add('hidden');
+                    showHomePage();
+                    showToast('Please login first', 'info');
+                }
+            }
+        });
+
+        // --- PAGE NAVIGATION ---
+        function showHomePage() {
+            hideAllSections();
+            document.getElementById('homePageSection').classList.remove('hidden');
+            document.getElementById('bannerSection').classList.remove('hidden');
+        }
+
+        function showAboutPage() {
+            hideAllSections();
+            document.getElementById('aboutPageSection').classList.remove('hidden');
+            document.getElementById('bannerSection').classList.add('hidden');
+        }
+
+        function showContactPage() {
+            hideAllSections();
+            document.getElementById('contactPageSection').classList.remove('hidden');
+            document.getElementById('bannerSection').classList.add('hidden');
+        }
+
+        function showCategoryItems(categoryName) {
+            hideAllSections();
+            document.getElementById('categoryItemsSection').classList.remove('hidden');
+            document.getElementById('bannerSection').classList.add('hidden');
+            document.getElementById('selectedCategoryHeading').innerText = categoryName.toUpperCase();
+            renderCategoryItems(categoryName);
+        }
+
+        function hideAllSections() {
+            const ids = ['homePageSection', 'categoryItemsSection', 'aboutPageSection', 'contactPageSection', 'customerApplicationSection', 'adminSystemControlSection'];
+            ids.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+        }
+
+        window.showHomePage = showHomePage;
+        window.showAboutPage = showAboutPage;
+        window.showContactPage = showContactPage;
+        window.showCategoryItems = showCategoryItems;
+
+        // --- EVENT BINDINGS ---
+        document.getElementById('adminPortalTriggerButton').addEventListener('click', () => {
+            if (CURRENT_ADMIN_USER) {
+                hideAllSections();
+                document.getElementById('adminSystemControlSection').classList.remove('hidden');
+                document.getElementById('bannerSection').classList.add('hidden');
+                document.getElementById('adminUserBadge').innerText = '🔐 ' + CURRENT_ADMIN_USER.email;
+                document.getElementById('adminUserBadge').classList.remove('hidden');
+            } else {
+                toggleAdminModal(true);
+            }
+        });
+        document.getElementById('closeAdminAuthModalButton').addEventListener('click', () => toggleAdminModal(false));
+        document.getElementById('authorizeAdminAccessButton').addEventListener('click', runAdminChallenge);
+        document.getElementById('exitAdminPanelButton').addEventListener('click', exitAdminPanel);
+        document.getElementById('saveCategoryRecordButton').addEventListener('click', createCategory);
+        document.getElementById('triggerImageUploadButton').addEventListener('click', processImageCompression);
+        document.getElementById('triggerBannerUploadButton').addEventListener('click', processBannerCompression);
+        document.getElementById('triggerCategoryImageUploadButton').addEventListener('click', processCategoryImageCompression);
+        document.getElementById('saveBannerButton').addEventListener('click', saveBannerToDatabase);
+        document.getElementById('menuItemCrudForm').addEventListener('submit', saveDishToDatabase);
+        document.getElementById('cancelEditButton').addEventListener('click', cancelEditMode);
+        document.getElementById('cartSidebarTriggerButton').addEventListener('click', () => toggleCartSidebar(true));
+        document.getElementById('closeCartSidebarXButton').addEventListener('click', () => toggleCartSidebar(false));
+        document.getElementById('checkoutDispatchTriggerButton').addEventListener('click', commitCheckout);
+        document.getElementById('payMethodCodRadio').addEventListener('change', () => togglePaymentView('COD'));
+        document.getElementById('payMethodOnlineRadio').addEventListener('change', () => togglePaymentView('ONLINE'));
+
+        function toggleAdminModal(show) {
+            const modal = document.getElementById('adminAuthPortalModal');
+            if (show) modal.classList.remove('hidden');
+            else modal.classList.add('hidden');
+        }
+
+        function toggleCartSidebar(show) {
+            const modal = document.getElementById('clientCartSidebarModal');
+            if (show) modal.classList.remove('hidden');
+            else modal.classList.add('hidden');
+        }
+
+        // --- FIREBASE AUTH LOGIN ---
+        function runAdminChallenge() {
+            const email = document.getElementById('authPortalEmailField').value.trim();
+            const password = document.getElementById('authPortalPasswordField').value;
+            const errorFrame = document.getElementById('authPanelErrorMessage');
+
+            if (!email || !password) {
+                errorFrame.innerText = "Please enter both email and password.";
+                errorFrame.classList.remove('hidden');
+                return;
+            }
+
+            signInWithEmailAndPassword(auth, email, password)
+                .then((userCredential) => {
+                    const user = userCredential.user;
+                    CURRENT_ADMIN_USER = user;
+                    errorFrame.classList.add('hidden');
+                    toggleAdminModal(false);
+                    hideAllSections();
+                    document.getElementById('adminSystemControlSection').classList.remove('hidden');
+                    document.getElementById('bannerSection').classList.add('hidden');
+
+                    const badge = document.getElementById('adminUserBadge');
+                    badge.innerText = `🔐 ${user.email}`;
+                    badge.classList.remove('hidden');
+
+                    document.getElementById('authPortalEmailField').value = '';
+                    document.getElementById('authPortalPasswordField').value = '';
+                    showToast('Admin access granted!', 'success');
+                })
+                .catch((error) => {
+                    let errorMsg = "Access denied. Invalid credentials.";
+                    if (error.code === 'auth/user-not-found') errorMsg = "Admin account not found. Please create it in Firebase Console.";
+                    if (error.code === 'auth/wrong-password') errorMsg = "Incorrect password.";
+                    if (error.code === 'auth/invalid-email') errorMsg = "Invalid email format.";
+                    if (error.code === 'auth/too-many-requests') errorMsg = "Too many attempts. Try again later.";
+                    if (error.code === 'auth/invalid-credential') errorMsg = "Invalid credentials. Check email/password.";
+
+                    errorFrame.innerText = errorMsg;
+                    errorFrame.classList.remove('hidden');
+                    showToast(errorMsg, 'error');
+                });
+        }
+
+        function exitAdminPanel() {
+            signOut(auth).then(() => {
+                CURRENT_ADMIN_USER = null;
+                document.getElementById('adminSystemControlSection').classList.add('hidden');
+                document.getElementById('adminUserBadge').classList.add('hidden');
+                showHomePage();
+                showToast('Logged out successfully', 'info');
+            }).catch((error) => {
+                console.error("Logout error:", error);
+                document.getElementById('adminSystemControlSection').classList.add('hidden');
+                showHomePage();
+            });
+        }
+
+        // --- CHECK AUTH BEFORE DB OPERATIONS ---
+        function requireAuth() {
+            const user = auth.currentUser;
+            if (!user) {
+                showToast('Please login first! Permission denied.', 'error');
+                CURRENT_ADMIN_USER = null;
+                return false;
+            }
+            CURRENT_ADMIN_USER = user;
+            return true;
+        }
+
+        // --- BANNER FUNCTIONS ---
+        function processBannerCompression() {
+            const fileInput = document.getElementById('bannerImageFileSelector');
+            const file = fileInput.files[0];
+            if (!file) return alert("Pehle koi banner image select karein!");
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = function (event) {
+                const img = new Image();
+                img.src = event.target.result;
+                img.onload = function () {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    const MAX_WIDTH = 1200;
+                    const MAX_HEIGHT = 500;
+                    let width = img.width;
+                    let height = img.height;
+                    if (width > height) { if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }}
+                    else { if (height > MAX_HEIGHT) { width *= MAX_HEIGHT / height; height = MAX_HEIGHT; }}
+                    canvas.width = width;
+                    canvas.height = height;
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(img, 0, 0, width, height);
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                    document.getElementById('bannerImageUrlInput').value = compressedDataUrl;
+                    document.getElementById('bannerImagePreviewElement').src = compressedDataUrl;
+                    document.getElementById('bannerLinkContainer').classList.remove('hidden');
+                    showToast('Banner Image Locked!', 'success');
+                }
+            };
+        }
+
+        function saveBannerToDatabase() {
+            if (!requireAuth()) return;
+            const imageUrl = document.getElementById('bannerImageUrlInput').value;
+            const title = document.getElementById('bannerTitleInput').value || '';
+            const subtitle = document.getElementById('bannerSubtitleInput').value || '';
+            if (!imageUrl) return alert("Pehle banner image upload karein!");
+
+            set(push(ref(database, 'banners')), {
+                image: imageUrl, title: title, subtitle: subtitle, active: true, createdAt: Date.now()
+            }).then(() => {
+                showToast('Banner saved successfully!', 'success');
+                document.getElementById('bannerTitleInput').value = '';
+                document.getElementById('bannerSubtitleInput').value = '';
+                document.getElementById('bannerImageUrlInput').value = '';
+                document.getElementById('bannerLinkContainer').classList.add('hidden');
+            }).catch(err => {
+                console.error("Banner save error:", err);
+                showToast('Error: ' + err.message, 'error');
+            });
+        }
+
+        window.deleteBanner = function(key) {
+            if (!requireAuth()) return;
+            if (confirm("Delete this banner?")) {
+                remove(ref(database, 'banners/' + key))
+                    .then(() => showToast('Banner deleted!', 'success'))
+                    .catch(err => showToast('Error: ' + err.message, 'error'));
+            }
+        };
+
+        onValue(ref(database, 'banners'), (snapshot) => {
+            RAW_DATABASE_BANNERS = snapshot.val() || {};
+            renderBanners();
+            renderAdminBannerList();
+        }, (error) => {
+            console.error("Banner read error:", error);
+            showToast('Database read error. Check rules.', 'error');
+        });
+
+        function renderBanners() {
+            const container = document.getElementById('bannerContainer');
+            const indicators = document.getElementById('bannerIndicators');
+            const banners = Object.keys(RAW_DATABASE_BANNERS).map(key => ({ key, ...RAW_DATABASE_BANNERS[key] }));
+
+            if (banners.length === 0) {
+                container.innerHTML = `<div class="absolute inset-0 flex items-center justify-center bg-gradient-to-r from-orange-600 to-amber-700"><div class="text-center text-white"><span class="text-5xl">🏔️</span><h2 class="text-2xl font-bold mt-2 elegant-title">QUETTA BOLAN CAFE</h2><p class="text-sm opacity-80">Authentic Balochi Taste in Islamabad</p></div></div>`;
+                indicators.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+            let indHtml = '';
+            banners.forEach((banner, index) => {
+                const isActive = index === 0 ? 'active' : 'inactive';
+                html += `<div id="banner-slide-${index}" class="banner-slide ${isActive} absolute inset-0"><img src="${banner.image}" class="w-full h-full object-cover" alt="Banner"><div class="absolute inset-0 bg-black/40 flex items-center justify-center"><div class="text-center text-white px-4">${banner.title ? `<h2 class="text-2xl sm:text-4xl font-bold elegant-title mb-2 drop-shadow-lg">${banner.title}</h2>` : ''}${banner.subtitle ? `<p class="text-sm sm:text-lg drop-shadow-md">${banner.subtitle}</p>` : ''}</div></div></div>`;
+                indHtml += `<button id="banner-dot-${index}" onclick="goToBanner(${index})" class="w-2 h-2 sm:w-3 sm:h-3 rounded-full transition-all ${index === 0 ? 'bg-orange-500 w-6 sm:w-8' : 'bg-white/50 hover:bg-white'}"></button>`;
+            });
+
+            container.innerHTML = html;
+            indicators.innerHTML = indHtml;
+            startBannerRotation(banners.length);
+        }
+
+        let currentBannerIndex = 0;
+        function startBannerRotation(total) {
+            if (BANNER_ROTATION_INTERVAL) clearInterval(BANNER_ROTATION_INTERVAL);
+            BANNER_ROTATION_INTERVAL = setInterval(() => {
+                const prevIndex = currentBannerIndex;
+                currentBannerIndex = (currentBannerIndex + 1) % total;
+                const prevSlide = document.getElementById(`banner-slide-${prevIndex}`);
+                const nextSlide = document.getElementById(`banner-slide-${currentBannerIndex}`);
+                const prevDot = document.getElementById(`banner-dot-${prevIndex}`);
+                const nextDot = document.getElementById(`banner-dot-${currentBannerIndex}`);
+                if (prevSlide) { prevSlide.classList.remove('active'); prevSlide.classList.add('inactive'); }
+                if (nextSlide) { nextSlide.classList.remove('inactive'); nextSlide.classList.add('active'); }
+                if (prevDot) { prevDot.classList.remove('bg-orange-500', 'w-6', 'sm:w-8'); prevDot.classList.add('bg-white/50'); }
+                if (nextDot) { nextDot.classList.remove('bg-white/50'); nextDot.classList.add('bg-orange-500', 'w-6', 'sm:w-8'); }
+            }, 4000);
+        }
+
+        window.goToBanner = function(index) {
+            const banners = Object.keys(RAW_DATABASE_BANNERS).length;
+            if (banners === 0) return;
+            const prevSlide = document.getElementById(`banner-slide-${currentBannerIndex}`);
+            const nextSlide = document.getElementById(`banner-slide-${index}`);
+            const prevDot = document.getElementById(`banner-dot-${currentBannerIndex}`);
+            const nextDot = document.getElementById(`banner-dot-${index}`);
+            if (prevSlide) { prevSlide.classList.remove('active'); prevSlide.classList.add('inactive'); }
+            if (nextSlide) { nextSlide.classList.remove('inactive'); nextSlide.classList.add('active'); }
+            if (prevDot) { prevDot.classList.remove('bg-orange-500', 'w-6', 'sm:w-8'); prevDot.classList.add('bg-white/50'); }
+            if (nextDot) { nextDot.classList.remove('bg-white/50'); nextDot.classList.add('bg-orange-500', 'w-6', 'sm:w-8'); }
+            currentBannerIndex = index;
+            startBannerRotation(banners);
+        };
+
+        function renderAdminBannerList() {
+            const container = document.getElementById('adminBannerList');
+            const banners = Object.keys(RAW_DATABASE_BANNERS).map(key => ({ key, ...RAW_DATABASE_BANNERS[key] }));
+            if (banners.length === 0) {
+                container.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">No banners uploaded yet.</p>';
+                return;
+            }
+            container.innerHTML = banners.map(banner => `<div class="flex items-center gap-3 bg-[#0b0c10] p-2 rounded-lg border border-[#1f2833]"><img src="${banner.image}" class="w-16 h-12 object-cover rounded"><div class="flex-grow min-w-0"><p class="text-xs text-white truncate">${banner.title || 'Untitled'}</p><p class="text-[10px] text-slate-500 truncate">${banner.subtitle || ''}</p></div><button onclick="deleteBanner('${banner.key}')" class="text-red-500 hover:text-red-400 text-xs font-bold px-2">✕</button></div>`).join('');
+        }
+
+        // --- CATEGORY FUNCTIONS ---
+        function processCategoryImageCompression() {
+            const fileInput = document.getElementById('categoryImageFileSelector');
+            const file = fileInput.files[0];
+            if (!file) return alert("Pehle koi image select karein!");
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = function (event) {
+                const img = new Image();
+                img.src = event.target.result;
+                img.onload = function () {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    const MAX_WIDTH = 400;
+                    const MAX_HEIGHT = 400;
+                    let width = img.width;
+                    let height = img.height;
+                    if (width > height) { if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }}
+                    else { if (height > MAX_HEIGHT) { width *= MAX_HEIGHT / height; height = MAX_HEIGHT; }}
+                    canvas.width = width;
+                    canvas.height = height;
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(img, 0, 0, width, height);
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+                    document.getElementById('categoryImageUrlInput').value = compressedDataUrl;
+                    document.getElementById('categoryImagePreviewElement').src = compressedDataUrl;
+                    document.getElementById('categoryImageLinkContainer').classList.remove('hidden');
+                    showToast('Category Image Locked!', 'success');
+                }
+            };
+        }
+
+        function createCategory() {
+            if (!requireAuth()) return;
+            const inp = document.getElementById('newCategoryTitleInput');
+            const title = inp.value.trim();
+            const imageUrl = document.getElementById('categoryImageUrlInput').value || '';
+            if (!title) return alert("Category ka naam likhein!");
+
+            set(push(ref(database, 'categories')), { name: title, image: imageUrl })
+                .then(() => {
+                    inp.value = '';
+                    document.getElementById('categoryImageUrlInput').value = '';
+                    document.getElementById('categoryImageLinkContainer').classList.add('hidden');
+                    showToast('Category Saved!', 'success');
+                })
+                .catch(err => {
+                    console.error("Category save error:", err);
+                    showToast('Error: ' + err.message, 'error');
+                });
+        }
+
+        function deleteCategory(key, name) {
+            if (!requireAuth()) return;
+            if (confirm(`Delete "${name}" Category?`)) {
+                remove(ref(database, 'categories/' + key))
+                    .then(() => showToast('Category deleted!', 'success'))
+                    .catch(err => showToast('Error: ' + err.message, 'error'));
+            }
+        }
+
+        onValue(ref(database, 'categories'), (snapshot) => {
+            RAW_DATABASE_CATEGORIES = snapshot.val() || {};
+            renderCategories();
+            renderAdminCategories();
+        }, (error) => {
+            console.error("Category read error:", error);
+            showToast('Database read error. Check rules.', 'error');
+        });
+
+        function renderCategories() {
+            const grid = document.getElementById('categoryGrid');
+            const categories = Object.keys(RAW_DATABASE_CATEGORIES).map(key => ({ key, ...RAW_DATABASE_CATEGORIES[key] }));
+            if (categories.length === 0) {
+                grid.innerHTML = '<p class="col-span-full text-center text-slate-500 py-10">No categories available.</p>';
+                return;
+            }
+
+            const defaultImages = {
+                'chai': 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=400&h=400&fit=crop',
+                'burger': 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&h=400&fit=crop',
+                'pizza': 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&h=400&fit=crop',
+                'karahi': 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400&h=400&fit=crop',
+                'paratha': 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400&h=400&fit=crop',
+                'rice': 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=400&h=400&fit=crop',
+                'default': 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=400&h=400&fit=crop'
+            };
+
+            grid.innerHTML = categories.map(cat => {
+                const catNameLower = cat.name.toLowerCase();
+                let imageUrl = cat.image;
+                if (!imageUrl) {
+                    let matched = false;
+                    for (const [key, url] of Object.entries(defaultImages)) {
+                        if (catNameLower.includes(key)) { imageUrl = url; matched = true; break; }
+                    }
+                    if (!matched) imageUrl = defaultImages.default;
+                }
+                return `<div onclick="showCategoryItems('${cat.name}')" class="category-card bg-[#1f2833]/50 border border-[#1f2833] rounded-xl overflow-hidden cursor-pointer group"><div class="relative h-40 sm:h-48 overflow-hidden"><img src="${imageUrl}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt="${cat.name}"><div class="absolute inset-0 bg-gradient-to-t from-[#0b0c10] via-transparent to-transparent"></div><div class="absolute bottom-0 left-0 right-0 p-3"><h3 class="text-white font-bold text-sm sm:text-base tracking-wider">${cat.name}</h3><p class="text-orange-400 text-[10px] sm:text-xs">Click to explore →</p></div></div></div>`;
+            }).join('');
+        }
+
+        function renderCategoryItems(categoryName) {
+            const grid = document.getElementById('categoryItemsGrid');
+            grid.innerHTML = '';
+            let hasItems = false;
+
+            Object.keys(RAW_DATABASE_MENU_ITEMS).forEach((key) => {
+                const item = RAW_DATABASE_MENU_ITEMS[key];
+                const isActive = item.status !== false;
+                // Case-insensitive matching: "Beverages / Drinks" matches "beverages / drinks"
+                const itemCat = (item.category || '').toLowerCase();
+                const targetCat = categoryName.toLowerCase();
+                if (!isActive || itemCat !== targetCat) return;
+                hasItems = true;
+
+                let tags = '';
+                if (item.isChefSpecial) tags += ' <span class="text-[10px] bg-orange-500/20 text-orange-400 px-2 py-0.5 rounded">👨‍🍳 Special</span>';
+                if (item.isFeatured) tags += ' <span class="text-[10px] bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded">✨ Featured</span>';
+
+                grid.innerHTML += `<div class="bg-[#1f2833]/50 border border-[#1f2833] rounded-xl overflow-hidden shadow-lg group"><div class="relative h-48 overflow-hidden"><img src="${item.image}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" alt="${item.title}"></div><div class="p-4 space-y-2"><div class="flex flex-wrap gap-1">${tags}</div><h3 class="text-white font-bold text-lg">${item.title}</h3><p class="text-slate-400 text-xs line-clamp-2">${item.description || 'No description available'}</p><div class="flex justify-between items-center pt-2"><p class="text-orange-500 font-extrabold text-sm">Rs. ${item.price}</p><button id="add-cart-${key}" class="bg-orange-500 hover:bg-orange-600 text-[#0b0c10] font-bold text-xs px-3 py-1.5 rounded-lg transition-all">Add to Cart</button></div></div></div>`;
+            });
+
+            if (!hasItems) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12"><span class="text-4xl">🍽️</span><p class="text-slate-500 mt-2">No items available in this category yet.</p><button onclick="showHomePage()" class="mt-4 text-orange-500 hover:text-orange-400 text-sm underline">Browse other categories</button></div>`;
+            }
+
+            Object.keys(RAW_DATABASE_MENU_ITEMS).forEach((key) => {
+                const item = RAW_DATABASE_MENU_ITEMS[key];
+                const isActive = item.status !== false;
+                const itemCat = (item.category || '').toLowerCase();
+                const targetCat = categoryName.toLowerCase();
+                if (isActive && itemCat === targetCat && document.getElementById(`add-cart-${key}`)) {
+                    document.getElementById(`add-cart-${key}`).addEventListener('click', () => {
+                        if (APPLICATION_CART_OBJECT[key]) APPLICATION_CART_OBJECT[key].qty += 1;
+                        else APPLICATION_CART_OBJECT[key] = { title: item.title, price: item.price, qty: 1 };
+                        refreshCartUI();
+                        showToast(`${item.title} added to cart!`, 'success');
+                    });
+                }
+            });
+        }
+
+        function renderAdminCategories() {
+            const adminChips = document.getElementById('adminCategoryChipsWrapper');
+            const formSelect = document.getElementById('crudItemCategory');
+            adminChips.innerHTML = '';
+            formSelect.innerHTML = '';
+            Object.keys(RAW_DATABASE_CATEGORIES).forEach(key => {
+                const cat = RAW_DATABASE_CATEGORIES[key];
+                adminChips.innerHTML += `<div class="flex items-center gap-2 bg-[#0b0c10] border border-red-500/20 text-xs text-white px-3 py-1.5 rounded-lg"><span>${cat.name}</span><button id="del-cat-${key}" class="text-red-500 font-bold ml-1">✕</button></div>`;
+                formSelect.innerHTML += `<option value="${cat.name}">${cat.name}</option>`;
+            });
+            Object.keys(RAW_DATABASE_CATEGORIES).forEach(key => {
+                const cat = RAW_DATABASE_CATEGORIES[key];
+                const delBtn = document.getElementById(`del-cat-${key}`);
+                if (delBtn) delBtn.addEventListener('click', () => deleteCategory(key, cat.name));
+            });
+        }
+
+        // --- IMAGE COMPRESSION ---
+        function processImageCompression() {
+            const fileInput = document.getElementById('crudImageFileSelector');
+            const file = fileInput.files[0];
+            if (!file) return alert("Pehle koi image select karein!");
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = function (event) {
+                const img = new Image();
+                img.src = event.target.result;
+                img.onload = function () {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    const MAX_WIDTH = 800;
+                    const MAX_HEIGHT = 600;
+                    let width = img.width;
+                    let height = img.height;
+                    if (width > height) { if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }}
+                    else { if (height > MAX_HEIGHT) { width *= MAX_HEIGHT / height; height = MAX_HEIGHT; }}
+                    canvas.width = width;
+                    canvas.height = height;
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(img, 0, 0, width, height);
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+                    document.getElementById('imageUrlInput').value = compressedDataUrl;
+                    document.getElementById('adminImagePreviewElement').src = compressedDataUrl;
+                    document.getElementById('linkContainer').classList.remove('hidden');
+                    showToast('HD Image Locked!', 'success');
+                }
+            };
+        }
+
+        // --- EDIT MODE ---
+        let EDIT_MODE_ACTIVE = false;
+        let EDIT_ITEM_KEY = null;
+
+        function enterEditMode(key, item) {
+            if (!requireAuth()) return;
+            EDIT_MODE_ACTIVE = true;
+            EDIT_ITEM_KEY = key;
+            document.getElementById('crudItemTitle').value = item.title || '';
+            document.getElementById('crudItemPrice').value = item.price || '';
+            document.getElementById('crudItemCategory').value = item.category || '';
+            document.getElementById('crudItemDescription').value = item.description || '';
+            document.getElementById('crudIsChefSpecial').checked = item.isChefSpecial || false;
+            document.getElementById('crudIsFeatured').checked = item.isFeatured || false;
+            document.getElementById('crudEditItemKey').value = key;
+            if (item.image) {
+                document.getElementById('imageUrlInput').value = item.image;
+                document.getElementById('adminImagePreviewElement').src = item.image;
+                document.getElementById('linkContainer').classList.remove('hidden');
+            } else {
+                document.getElementById('imageUrlInput').value = '';
+                document.getElementById('linkContainer').classList.add('hidden');
+            }
+            document.getElementById('formModeLabel').innerText = '✏️ EDIT REVOLVING DISH';
+            document.getElementById('saveItemButton').innerText = 'UPDATE ITEM IN REALTIME DB';
+            document.getElementById('saveItemButton').classList.remove('bg-green-600', 'hover:bg-green-700');
+            document.getElementById('saveItemButton').classList.add('bg-blue-600', 'hover:bg-blue-700');
+            document.getElementById('cancelEditButton').classList.remove('hidden');
+            document.getElementById('menuItemCrudForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function cancelEditMode() {
+            EDIT_MODE_ACTIVE = false;
+            EDIT_ITEM_KEY = null;
+            document.getElementById('menuItemCrudForm').reset();
+            document.getElementById('crudEditItemKey').value = '';
+            document.getElementById('linkContainer').classList.add('hidden');
+            document.getElementById('formModeLabel').innerText = 'ADD NEW REVOLVING DISH';
+            document.getElementById('saveItemButton').innerText = 'SAVE ITEM TO REALTIME DB';
+            document.getElementById('saveItemButton').classList.remove('bg-blue-600', 'hover:bg-blue-700');
+            document.getElementById('saveItemButton').classList.add('bg-green-600', 'hover:bg-green-700');
+            document.getElementById('cancelEditButton').classList.add('hidden');
+        }
+
+        function saveDishToDatabase(e) {
+            e.preventDefault();
+            if (!auth.currentUser) {
+                showToast('Session expired! Please login again.', 'error');
+                CURRENT_ADMIN_USER = null;
+                toggleAdminModal(true);
+                return;
+            }
+            if (!requireAuth()) return;
+            const title = document.getElementById('crudItemTitle').value;
+            const price = parseFloat(document.getElementById('crudItemPrice').value);
+            const category = document.getElementById('crudItemCategory').value;
+            const desc = document.getElementById('crudItemDescription').value || '';
+            const imageUrl = document.getElementById('imageUrlInput').value || 'https://via.placeholder.com/300';
+            const isChefSpecial = document.getElementById('crudIsChefSpecial').checked;
+            const isFeatured = document.getElementById('crudIsFeatured').checked;
+            if (!category) return alert("Pehle ek category add karein!");
+
+            const itemData = { title, price, category, description: desc, image: imageUrl, isChefSpecial, isFeatured };
+            if (EDIT_MODE_ACTIVE && EDIT_ITEM_KEY) {
+                update(ref(database, 'menuItems/' + EDIT_ITEM_KEY), itemData)
+                    .then(() => {
+                        showToast('Dish updated successfully!', 'success');
+                        cancelEditMode();
+                    })
+                    .catch(err => {
+                        console.error("Update error:", err);
+                        showToast('Error: ' + err.message, 'error');
+                    });
+            } else {
+                set(push(ref(database, 'menuItems')), itemData)
+                    .then(() => {
+                        showToast('Dish saved successfully!', 'success');
+                        document.getElementById('menuItemCrudForm').reset();
+                        document.getElementById('linkContainer').classList.add('hidden');
+                    })
+                    .catch(err => {
+                        console.error("Save error:", err);
+                        showToast('Error: ' + err.message, 'error');
+                    });
+            }
+        }
+
+        // --- TOGGLE & DELETE ---
+        function toggleItemStatus(key, currentStatus) {
+            if (!requireAuth()) return;
+            const newStatus = currentStatus === false ? true : false;
+            update(ref(database, 'menuItems/' + key), { status: newStatus })
+                .then(() => showToast(newStatus ? 'Item is now VISIBLE' : 'Item is now HIDDEN', 'success'))
+                .catch(err => {
+                    console.error("Toggle error:", err);
+                    showToast('Error: ' + err.message, 'error');
+                });
+        }
+
+        function deleteMenuItem(key, title) {
+            if (!requireAuth()) return;
+            if (confirm(`Delete "${title}" permanently?`)) {
+                remove(ref(database, 'menuItems/' + key))
+                    .then(() => {
+                        showToast('Item deleted!', 'success');
+                        if (EDIT_MODE_ACTIVE && EDIT_ITEM_KEY === key) cancelEditMode();
+                    })
+                    .catch(err => showToast('Error: ' + err.message, 'error'));
+            }
+        }
+
+        onValue(ref(database, 'menuItems'), (snapshot) => {
+            RAW_DATABASE_MENU_ITEMS = snapshot.val() || {};
+            renderAdminItems();
+        }, (error) => {
+            console.error("Menu items read error:", error);
+            showToast('Database read error. Check rules.', 'error');
+        });
+
+        function renderAdminItems() {
+            const tableBody = document.getElementById('adminInventoryTableBody');
+            tableBody.innerHTML = '';
+            Object.keys(RAW_DATABASE_MENU_ITEMS).forEach((key) => {
+                const item = RAW_DATABASE_MENU_ITEMS[key];
+                const isActive = item.status !== false;
+                let tags = '';
+                if (item.isChefSpecial) tags += ' 👨‍🍳';
+                if (item.isFeatured) tags += ' ✨';
+                if (!isActive) tags += ' ❌ HIDDEN';
+                const statusBtnClass = isActive ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-slate-600 hover:bg-slate-700 text-slate-300';
+                const statusBtnText = isActive ? 'ON' : 'OFF';
+
+                tableBody.innerHTML += `<tr class="border-b border-[#1f2833]/60 hover:bg-[#1f2833]/20 ${!isActive ? 'opacity-50' : ''}"><td class="p-2 text-white font-medium">${item.title} ${tags}</td><td class="p-2 text-slate-400">${item.category}</td><td class="p-2 text-emerald-400 font-bold">Rs. ${item.price}</td><td class="p-2"><button id="toggle-item-${key}" class="${statusBtnClass} font-bold px-2 py-1 rounded text-[10px] transition-all">${statusBtnText}</button></td><td class="p-2 text-right space-x-1"><button id="edit-item-${key}" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-2 py-1 rounded text-[10px] transition-all">EDIT</button><button id="del-item-${key}" class="bg-red-600 hover:bg-red-700 text-white font-bold px-2 py-1 rounded text-[10px] transition-all">DELETE</button></td></tr>`;
+            });
+
+            Object.keys(RAW_DATABASE_MENU_ITEMS).forEach((key) => {
+                const item = RAW_DATABASE_MENU_ITEMS[key];
+                const toggleBtn = document.getElementById(`toggle-item-${key}`);
+                if (toggleBtn) toggleBtn.addEventListener('click', () => toggleItemStatus(key, item.status));
+                const editBtn = document.getElementById(`edit-item-${key}`);
+                if (editBtn) editBtn.addEventListener('click', () => enterEditMode(key, item));
+                const delBtn = document.getElementById(`del-item-${key}`);
+                if (delBtn) delBtn.addEventListener('click', () => deleteMenuItem(key, item.title));
+            });
+        }
+
+        // --- CART FUNCTIONS ---
+        function refreshCartUI() {
+            const canvas = document.getElementById('cartItemWrapperCanvas');
+            canvas.innerHTML = '';
+            let subtotal = 0, totalItems = 0;
+            Object.keys(APPLICATION_CART_OBJECT).forEach(id => {
+                const item = APPLICATION_CART_OBJECT[id];
+                subtotal += item.price * item.qty;
+                totalItems += item.qty;
+                canvas.innerHTML += `<div class="flex justify-between items-center bg-[#0b0c10] p-2 rounded border border-[#1f2833]"><div><p class="text-white font-medium">${item.title}</p><p class="text-slate-400 text-[11px]">Rs. ${item.price} x ${item.qty}</p></div><div class="flex items-center gap-2"><button id="minus-qty-${id}" class="bg-slate-800 text-white px-2 py-0.5 rounded">-</button><span class="text-white">${item.qty}</span><button id="plus-qty-${id}" class="bg-slate-800 text-white px-2 py-0.5 rounded">+</button></div></div>`;
+            });
+            Object.keys(APPLICATION_CART_OBJECT).forEach(id => {
+                const minusBtn = document.getElementById(`minus-qty-${id}`);
+                const plusBtn = document.getElementById(`plus-qty-${id}`);
+                if (minusBtn) minusBtn.addEventListener('click', () => { APPLICATION_CART_OBJECT[id].qty -= 1; if (APPLICATION_CART_OBJECT[id].qty <= 0) delete APPLICATION_CART_OBJECT[id]; refreshCartUI(); });
+                if (plusBtn) plusBtn.addEventListener('click', () => { APPLICATION_CART_OBJECT[id].qty += 1; refreshCartUI(); });
+            });
+            document.getElementById('cartCountBadge').innerText = totalItems;
+            document.getElementById('checkoutSummarySubtotalDisplay').innerText = "Rs. " + subtotal;
+            document.getElementById('checkoutSummaryGrandTotalDisplay').innerText = "Rs. " + (subtotal > 0 ? (subtotal + DELIVERY_FEE) : 0);
+        }
+
+        function togglePaymentView(method) {
+            const panel = document.getElementById('checkoutOnlinePaymentDetailsSubpanel');
+            if (method === 'ONLINE') panel.classList.remove('hidden');
+            else panel.classList.add('hidden');
+        }
+
+        function commitCheckout() {
+            const name = document.getElementById('checkoutGuestFullName').value;
+            const phone = document.getElementById('checkoutGuestContactNumber').value;
+            const address = document.getElementById('checkoutGuestDeliveryAddress').value;
+            const notes = document.getElementById('checkoutSpecialInstructionsTextarea').value || 'None';
+            const payMethod = document.querySelector('input[name="paymentOptionRadioGroup"]:checked').value;
+            if (!name || !phone || !address) return alert("Details fill karein!");
+            if (Object.keys(APPLICATION_CART_OBJECT).length === 0) return alert("Cart khali hai!");
+
+            let text = `*🔥 NEW ORDER - QUETTA BOLAN CAFE * \n\n*Customer:* ${name}\n*Phone:* ${phone}\n*Address:* ${address}\n*Payment:* ${payMethod}\n*Instructions:* ${notes}\n\n*--- ITEMS ORDERED ---*\n`;
+            let subtotal = 0;
+            Object.keys(APPLICATION_CART_OBJECT).forEach(id => {
+                const item = APPLICATION_CART_OBJECT[id];
+                text += `- ${item.title} (x${item.qty}) = Rs. ${item.price * item.qty}\n`;
+                subtotal += item.price * item.qty;
+            });
+            text += `\n*Subtotal:* Rs. ${subtotal}\n*Delivery:* Rs. ${DELIVERY_FEE}\n*Grand Total:* Rs. ${subtotal + DELIVERY_FEE}\n`;
+            window.open(`https://api.whatsapp.com/send?phone=${CAFE_WHATSAPP_ROUTING_NUMBER}&text=${encodeURIComponent(text)}`, '_blank');
+            APPLICATION_CART_OBJECT = {};
+            refreshCartUI();
+            toggleCartSidebar(false);
+        }
+
+        // --- SECURITY ---
+        document.addEventListener('contextmenu', function(e) {
+            if (!document.getElementById('adminSystemControlSection').classList.contains('hidden')) e.preventDefault();
+        });
+        document.addEventListener('keydown', function(e) {
+            if (!document.getElementById('adminSystemControlSection').classList.contains('hidden')) {
+                if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J')) || (e.ctrlKey && e.key === 'U')) {
+                    e.preventDefault();
+                    return false;
+                }
+            }
+        });
+
+        // --- INIT ---
+        showHomePage();
+    </script>
+</body>
+</html>
